@@ -228,7 +228,15 @@ def main():
     ap.add_argument("--train_dir", default="training set",
                     help="folder (under ROOT) holding train_<N>_elo.csv; use a control player folder for the control experiment")
     ap.add_argument("--tag", default="", help="label for the run, e.g. control_Optemm (keeps result files separate)")
+    ap.add_argument("--data_root", default="",
+                    help="folder (relative to ROOT, or absolute) that holds 'test set', 'val set', 'training set' and 'control set'. "
+                         "Default: ROOT. Use 'openings' for the experiment that includes the first 10 plies.")
+    ap.add_argument("--out_dir", default="finetune_results",
+                    help="results folder inside this script's folder (use finetune_results_open for the openings experiment)")
     args = ap.parse_args()
+    global OUT_DIR
+    OUT_DIR = os.path.join(BASE, args.out_dir)
+    data_root = os.path.join(ROOT, args.data_root) if args.data_root else ROOT
 
     set_seed(args.seed)
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -242,15 +250,15 @@ def main():
         df = pd.read_csv(path).dropna(subset=["fen", "move", "elo_self", "elo_oppo"])
         return df.reset_index(drop=True)
 
-    test_df = load(os.path.join(ROOT, "test set", "test_elo.csv"))
+    test_df = load(os.path.join(data_root, "test set", "test_elo.csv"))
     test_ds, test_meta = build_dataset(test_df, all_moves_dict, elo_dict)
 
     m = maia_model.from_pretrained(type="rapid", device=device)
 
     best_epoch, best_val = 0, float("nan")
     if args.n_games > 0:
-        train_df = load(os.path.join(ROOT, args.train_dir, f"train_{args.n_games}_elo.csv"))
-        val_df = load(os.path.join(ROOT, "val set", "val_elo.csv"))
+        train_df = load(os.path.join(data_root, args.train_dir, f"train_{args.n_games}_elo.csv"))
+        val_df = load(os.path.join(data_root, "val set", "val_elo.csv"))
         train_ds, _ = build_dataset(train_df, all_moves_dict, elo_dict)
         val_ds, _ = build_dataset(val_df, all_moves_dict, elo_dict)
         print(f"train positions {len(train_ds)} | val positions {len(val_ds)} | "

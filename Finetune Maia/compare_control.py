@@ -18,6 +18,7 @@ import sys
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.ticker import NullFormatter
 import numpy as np
 import pandas as pd
 
@@ -86,9 +87,11 @@ if sizes_done:
             hi = np.array([r[2] for r in res[key][c]]) * sc
             ax.errorbar(np.array(sizes_done) * off, m, yerr=[m - lo, hi - m], marker="o", capsize=3, color=color, label=name)
         ax.set_xscale("log"); ax.set_xticks(sizes_done); ax.set_xticklabels([str(s) for s in sizes_done])
+        ax.xaxis.set_minor_formatter(NullFormatter())      # no stray minor tick labels such as "6 x 10^1"
         ax.set_xlabel("training games"); ax.set_ylabel(label); ax.grid(alpha=0.3)
     axes[0].legend(fontsize=8)
-    fig.suptitle("Change vs. zero-shot Maia-2 on guilleo's test games: own games vs. another player's games")
+    protocol = f"fixed {FX} epochs, no early stopping" if FX else "early stopping on validation NLL"
+    fig.suptitle("Change vs. zero-shot Maia-2 on guilleo's test games: own games vs. another player's games\n(" + protocol + ")")
     fig.tight_layout()
     out = os.path.join(RES, f"control_comparison{FXS}.png")
     fig.savefig(out, dpi=200)
