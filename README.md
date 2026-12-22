@@ -1,6 +1,6 @@
 # Personalized Maia: Few-Shot Alignment to Individual Chess Players
 
-Course project for CSC 457 (Data Analysis, Decision-Making and Data Visualization), University of South Dakota, Fall 2026.
+Project for CSC 457 (Data Analysis, Decision-Making and Data Visualization), University of South Dakota, Fall 2026.
 
 **Question.** Maia models predict the move a typical player of a given rating would make. Can fine-tuning Maia-2 on a small number of games from one player make it predict that player's moves better, how many games does it take, and in which phase of the game does the gain appear?
 
